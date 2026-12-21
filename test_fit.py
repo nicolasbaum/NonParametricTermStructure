@@ -6,6 +6,7 @@ import numpy as np
 from scipy.linalg import cholesky, solve_triangular
 from scipy.optimize import least_squares
 
+from argentina_2026.bonds import BONARES, GLOBALES
 from fit import fit, gcv, solve_cd
 from main import F, loadBonds
 from YTM import YTMCalculator
@@ -67,6 +68,15 @@ def test_ytm_counts_calendar_days():
     calc = YTMCalculator(calcDate=datetime.date(2018, 9, 12), yearConvention=365)
     payment = {np.datetime64('2019-09-12'): 100}
     assert abs(calc.calculate(payment, 100*np.exp(-0.1)) - 0.1) < 1e-9
+
+
+def test_argentina_2026_cashflows_match_published_values():
+    # Outstanding principal plus accrued interest on 2026-12-22, as published by docta.com.ar
+    published = {'AO27': 100.37, 'AO28': 100.37, 'AL29': 60.28, 'AO29': 100.37, 'AN29': 100.40, 'AL30': 64.22,
+                 'AL35': 101.89, 'AE38': 102.29, 'AL41': 101.60, 'GD29': 60.27, 'GD30': 64.22, 'GD35': 101.86,
+                 'GD38': 102.25, 'GD41': 101.58, 'GD46': 92.60}
+    for bond, (flows, principal, accrued) in {**BONARES, **GLOBALES}.items():
+        assert abs(principal + accrued - published[bond]) < 0.04, bond
 
 
 if __name__ == '__main__':

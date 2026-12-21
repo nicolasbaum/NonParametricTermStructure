@@ -67,7 +67,8 @@ class ListOfCalendars(object):
         calcDate = np.datetime64(calcDate, 'D')
         payments = [{d:p for d,p in calendar.paymentsDict.items() if d>=calcDate} for calendar in sorted(self.calendars)]
         paymentDates = {d for bond in payments for d in bond}
-        monthStarts = np.arange(calcDate.astype('datetime64[M]')+1, max(paymentDates).astype('datetime64[M]')+1).astype('datetime64[D]')
+        month = np.timedelta64(1, 'M')
+        monthStarts = np.arange(calcDate.astype('datetime64[M]')+month, max(paymentDates).astype('datetime64[M]')+month).astype('datetime64[D]')
         dates = np.array(sorted({calcDate} | paymentDates | set(monthStarts)))
         pmtMatrix = np.array([[bond.get(d, 0) for d in dates] for bond in payments], dtype=float)
         return (dates-calcDate).astype(int)/daysInYear, pmtMatrix
