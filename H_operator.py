@@ -1,9 +1,5 @@
-from scipy.integrate import cumtrapz
-from optimization import range_memoize
+from scipy.integrate import cumulative_trapezoid
 
-@range_memoize(2)
+
 def Hi(f, F, tRangeForBond):
-    return cumtrapz( F( f(tRangeForBond) ), tRangeForBond, initial=0)
-
-def scalarHi(f, F, tRangeForBond):
-    return Hi(f, F, tRangeForBond)[-1]
+    return cumulative_trapezoid(F(f(tRangeForBond)), tRangeForBond, initial=0)

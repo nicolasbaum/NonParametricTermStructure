@@ -59,17 +59,18 @@ class ListOfCalendars(object):
             for date in calendar.dates:
                 self.payments[date]+=calendar.paymentsDict[date]
 
-    def getPaymentMatrix(self):
-        minDate = min([min(calendar.dates) for calendar in self.calendars]+[np.datetime64(datetime.date.today(),'D')])
-        maxDate = max([max(calendar.dates) for calendar in self.calendars])
-        dates = pd.date_range(start=pd.to_datetime(minDate).replace(day=1), end=pd.to_datetime(maxDate).replace(day=1), freq='MS')
-        pmtMatrix = np.empty((len(self.calendars),len(dates)))
-        for i,calendar in enumerate(sorted(self.calendars)):
-            for j,date in enumerate(dates):
-                paymentsDict = { pd.to_datetime(k).replace(day=1) : v for k,v in calendar.paymentsDict.items() }
-                calendarDates = [ pd.to_datetime(d).replace(day=1) for d in calendar.dates ]
-                pmtMatrix[i,j] = paymentsDict[date] if date in calendarDates else 0
-        return pmtMatrix
+    def getPaymentMatrix(self, calcDate, daysInYear=365.25):
+        """
+        Returns (tSpan, pmtMatrix), bonds sorted by maturity. tSpan is in years, starts at calcDate (t=0)
+        and holds every exact payment date, plus month starts to keep the quadrature fine.
+        """
+        calcDate = np.datetime64(calcDate, 'D')
+        payments = [{d:p for d,p in calendar.paymentsDict.items() if d>=calcDate} for calendar in sorted(self.calendars)]
+        paymentDates = {d for bond in payments for d in bond}
+        monthStarts = np.arange(calcDate.astype('datetime64[M]')+1, max(paymentDates).astype('datetime64[M]')+1).astype('datetime64[D]')
+        dates = np.array(sorted({calcDate} | paymentDates | set(monthStarts)))
+        pmtMatrix = np.array([[bond.get(d, 0) for d in dates] for bond in payments], dtype=float)
+        return (dates-calcDate).astype(int)/daysInYear, pmtMatrix
 
 class BondCalendarLoader(object):
     def __init__(self, xlsPath):
