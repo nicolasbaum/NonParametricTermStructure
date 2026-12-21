@@ -8,7 +8,7 @@ from calculate_r import dVectorFromf
 from fit import fit
 from YTM import YTMCalculator, bondYTMfromZeroDiscount
 
-CALC_DATE = datetime.date(2018, 9, 12)
+CALC_DATE = datetime.date(2018, 8, 31)  # the prices in calendars.xlsx were committed that day
 DAYS_IN_YEAR = 365.25
 F = lambda x: x**2
 
