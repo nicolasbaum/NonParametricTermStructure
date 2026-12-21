@@ -34,7 +34,7 @@ class YTMCalculator(object):
 
     @classmethod
     def daysToDate(cls, startDate, endDate):
-        return np.busday_count(startDate, endDate)
+        return (np.datetime64(endDate, 'D') - np.datetime64(startDate, 'D')).astype(int)
 
     def dateToYears(self, date):
         days = self.daysToDate(self.calcDate,date)

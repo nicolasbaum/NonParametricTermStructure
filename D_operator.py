@@ -1,30 +1,24 @@
-# D_operator.py
+from functools import lru_cache
 
-from scipy.integrate import cumtrapz
-from sympy import Symbol, diff, lambdify
-from H_operator import Hi
 import numpy as np
+from scipy.integrate import cumulative_trapezoid
+from sympy import Symbol, diff, lambdify
+
+from H_operator import Hi
+
+
+@lru_cache(maxsize=None)
+def _derivative(F):
+    x = Symbol('x')
+    return lambdify(x, diff(F(x), x), "numpy")
+
 
 def Dk(Fik, f0, directionFunc, F, tRangeForBond):
-    """
-    For bond's row Fik, partial derivative ~
-     - sum_{i} [ e^{-Hi(f0)} * Fik[i] * \int_{0}^{t_i} F'( f0(t) ) * directionFunc(t) dt ]
-    implemented discretely via cumtrapz.
-    """
-    # 1) Make diffF = F'(x):
-    x = Symbol('x')
-    diffedF = lambdify(x, diff(F(x), x), "numpy")
-
-    # 2) Evaluate e^{-H_i(f0)}
+    """Frechet derivative of Nk at f0 applied to directionFunc, eq. (22)."""
     discount = np.exp(-Hi(f0, F, tRangeForBond))
-
-    # 3) Evaluate integrals of F'(f0(t)) * directionFunc(t) up to each point
-    #    So inside cumtrapz we pass diffedF(f0(tRangeForBond)) * directionFunc(tRangeForBond).
-    integrals = cumtrapz(
-        diffedF(f0(tRangeForBond)) * directionFunc(tRangeForBond),
-        tRangeForBond, 
-        initial=0
+    integrals = cumulative_trapezoid(
+        _derivative(F)(f0(tRangeForBond)) * directionFunc(tRangeForBond),
+        tRangeForBond,
+        initial=0,
     )
-    # 4) Multiply each i-th bond payment with discount_i times integrals_i,
-    #    sum up, then put a negative sign
     return -np.sum(discount * Fik * integrals)

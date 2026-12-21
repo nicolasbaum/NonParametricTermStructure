@@ -7,9 +7,7 @@ def _T_k(p, Fik, f0, F, tRangeForBond):
     Build row T_k = [Dk(Fik, f0, phi_0), ..., Dk(Fik, f0, phi_{p-1})].
     """
     T = np.zeros(p)
-    # was: phiBasis = getPhiBasisFunctions(p+1, start=1)
-    # now:
-    phiBasis = getPhiBasisFunctions(p, start=0)
+    phiBasis = getPhiBasisFunctions(p)
 
     for j, phiFunc in enumerate(phiBasis):
         T[j] = Dk(Fik, f0, phiFunc, F, tRangeForBond)
